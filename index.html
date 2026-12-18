@@ -24,16 +24,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .env{position:relative;width:min(88vw,440px);aspect-ratio:3/2;perspective:1200px;border:0;padding:0;background:none;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
 .env .back{position:absolute;inset:0;background:var(--red2);border-radius:6px}
 .env .letter{position:absolute;left:6%;right:6%;top:6%;bottom:4%;background:var(--paper);border-radius:4px;transition:transform 1s cubic-bezier(.3,.7,.3,1) .5s;display:grid;place-items:center;color:var(--ink);font:400 clamp(28px,7vw,40px) "Great Vibes",cursive}
-.env .front{position:absolute;inset:0;border-radius:6px;background:
- linear-gradient(to top right,var(--red) 50%,transparent 50.3%) left/50.2% 100% no-repeat,
- linear-gradient(to top left,var(--red) 50%,transparent 50.3%) right/50.2% 100% no-repeat;z-index:2}
-.env .front::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#8f1526 0 46%,transparent 46%);clip-path:polygon(0 100%,50% 52%,100% 100%)}
-.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:#b52133;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease,z-index 0s .35s;z-index:4;border-radius:6px 6px 0 0}
-.env .seal{position:absolute;left:50%;top:58%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3d98f,var(--gold) 45%,#a8842f);z-index:5;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.4);transition:opacity .4s}
+.env .front{position:absolute;inset:0;border-radius:6px;background:var(--red);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);z-index:2}
+.env .front::after{content:"";position:absolute;inset:0;background:#931628;clip-path:polygon(0 100%,50% 50%,100% 100%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:56%;background:#b52133;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease,z-index 0s .35s;z-index:4;border-radius:6px 6px 0 0}
+.env .seal{position:absolute;left:50%;top:54%;translate:-50% -50%;width:clamp(46px,13vw,64px);height:clamp(46px,13vw,64px);border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3d98f,var(--gold) 45%,#a8842f);z-index:5;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.4);transition:opacity .4s}
 .env .seal svg{width:34px;height:34px}
 .env{cursor:pointer}
-.env .to{position:absolute;left:8%;right:8%;bottom:9%;z-index:6;display:flex;align-items:baseline;gap:8px;font:400 clamp(26px,6.5vw,36px) "Great Vibes",cursive;color:#fbe8c0;text-shadow:0 1px 2px rgba(0,0,0,.4);cursor:text}
-.env .to input{flex:1;width:100%;font:inherit;color:inherit;background:rgba(255,255,255,.08);border:0;border-bottom:1.5px dashed rgba(251,232,192,.7);border-radius:4px 4px 0 0;padding:2px 8px;text-align:center;outline:none}
+.env .to{position:absolute;left:4%;right:4%;bottom:5%;z-index:6;display:flex;justify-content:center;align-items:baseline;gap:.25em;flex-wrap:nowrap;white-space:nowrap;font:400 clamp(22px,6vw,34px) "Great Vibes",cursive;color:#fbe8c0;text-shadow:0 1px 2px rgba(0,0,0,.4);cursor:text}
+.env .to input{flex:0 1 auto;width:auto;font:inherit;color:inherit;background:rgba(255,255,255,.08);border:0;border-bottom:1.5px dashed rgba(251,232,192,.7);border-radius:4px 4px 0 0;padding:2px 8px;text-align:left;outline:none}
 .env .to input::placeholder{color:rgba(251,232,192,.55)}
 .env .to input:focus{background:rgba(255,255,255,.16);border-bottom-style:solid}
 .env.open .to{opacity:0;transition:opacity .4s}
@@ -49,7 +47,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .dear[contenteditable]:hover,.dear[contenteditable]:focus{border-bottom-color:#d7b98a;background:rgba(163,25,43,.05)}
 .dearhint{margin:-14px 0 18px!important;font-size:13px;color:#9a8662}
 .recv .ed{display:none!important}
-.recv .env .to input{border-bottom-color:transparent;background:transparent;pointer-events:none}
+.recv .env .to input{display:none}
+.env .to #toShow{display:none}
+.recv .env .to #toShow{display:inline;padding-right:.15em}
+.recv .env .to{overflow:hidden}
 .mk{display:grid;gap:10px;justify-items:center;max-width:min(88vw,440px);padding:16px;border:1px dashed rgba(224,189,104,.5);border-radius:10px}
 .mk code{font-size:13px;color:#d9e2f3;overflow-wrap:anywhere}
 .mk code:empty{display:none}
@@ -115,7 +116,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <div class="front"></div>
       <div class="flap"></div>
       <div class="seal"><svg viewBox="0 0 24 24" fill="#7d1020"><path d="M12 2l2.2 6.6H21l-5.5 4 2.1 6.6L12 15.2 6.4 19.2l2.1-6.6L3 8.6h6.8z"/></svg></div>
-      <label class="to" id="toBox" for="toName"><span>Para</span><span id="toTitle">Élder</span><input id="toName" type="text" placeholder="Nombre y apellido" autocomplete="off" aria-label="Nombre del misionero"></label>
+      <label class="to" id="toBox" for="toName"><span>Para:</span><span id="toTitle">Élder</span><input id="toName" type="text" placeholder="Nombre y apellido" autocomplete="off" aria-label="Nombre del misionero"><span id="toShow"></span></label>
     </div>
     <div class="sx ed" role="radiogroup" aria-label="Misionero o misionera"><label><input type="radio" name="sx" id="sxM" value="m" checked><span>Élder</span></label><label><input type="radio" name="sx" id="sxF" value="f"><span>Hermana</span></label></div>
     <p class="edit ed">Elige Élder o Hermana y escribe el nombre en la línea de “Para”</p>
@@ -173,6 +174,15 @@ const slug = s => strip(s.toLowerCase().replace(/[áéíóúñü]/g, c => ACC[c]
 const fromSlug = s => s.split('-').filter(Boolean).map(w => w==='elder' ? 'Élder' : w.replace(/[aeioun][12]/g, m => UNACC[m] || m)).map(w => w[0].toUpperCase()+w.slice(1)).join(' ');
 const esc = s => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const mctx = document.createElement('canvas').getContext('2d');
+function fit(){
+  const i = $('toName'), box = $('toBox'), sh = $('toShow');
+  sh.textContent = i.value; box.style.fontSize = '';
+  if (!document.body.classList.contains('recv')) { const cs = getComputedStyle(i); mctx.font = cs.fontSize + ' ' + cs.fontFamily; i.style.width = Math.min(box.clientWidth*.75, Math.ceil(mctx.measureText(i.value || i.placeholder).width * 1.15 + 24)) + 'px'; return; }
+  let f = parseFloat(getComputedStyle(box).fontSize);
+  for (let n = 0; n < 30 && box.scrollWidth > box.clientWidth; n++) { f *= .94; box.style.fontSize = f + 'px'; }
+}
+document.fonts?.ready.then(fit); addEventListener('load', fit); addEventListener('resize', fit); setTimeout(fit, 800);
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   let full = h ? (PEOPLE[h] || fromSlug(h)) : '';
@@ -187,6 +197,7 @@ function route(){
   $('dear').contentEditable = recv ? 'false' : 'true';
   $('mkOut').textContent = ''; $('mkCopy').hidden = true;
   setDear();
+  fit();
 }
 const isFem = () => $('sxF').checked;
 function setDear(){
@@ -196,7 +207,8 @@ function setDear(){
 }
 addEventListener('hashchange', route); route();
 const reset = () => { setDear(); $('mkOut').textContent=''; $('mkCopy').hidden = true; };
-$('toName').addEventListener('input', reset);
+
+$('toName').addEventListener('input', () => { fit(); reset(); });
 for (const id of ['sxM','sxF']) $(id).addEventListener('change', reset);
 for (const ev of ['click','keydown','pointerdown']) $('toBox').addEventListener(ev, e => e.stopPropagation());
 
