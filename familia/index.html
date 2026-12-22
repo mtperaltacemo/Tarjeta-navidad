@@ -13,7 +13,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_BO">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Tarjeta de Navidad interactiva de una familia para sus amigos y familiares. Un sobre rojo con sello dorado aparece bajo la nieve; al tocarlo se abre, suena una melodía de caja musical y aparece una carta con el nombre de quien la recibe, una escritura y un cierre con foto familiar. Es como una tarjeta electrónica o e-card navideña.">
+<meta name="claude:search" content="Tarjeta de Navidad interactiva de una familia para sus amigos y familiares. Un sobre rojo con sello dorado aparece bajo la nieve; al tocarlo se abre, suena una melodía de caja musical y aparece una carta con el nombre de quien la recibe, una escritura y un cierre con un video familiar. Es como una tarjeta electrónica o e-card navideña.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -93,8 +93,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .verse{margin:28px 0;padding:22px 24px;border-radius:8px;background:#f6ecd6;font:italic 400 19px/1.55 "Playfair Display",serif;color:#4a3a22}
 .verse cite{display:block;margin-top:10px;font:700 14px Lato,sans-serif;font-style:normal;color:var(--red)}
 .close{margin-top:34px;padding-top:30px;border-top:1px solid #e6d8bb;text-align:center}
-.photo{margin:0 auto 22px;width:min(100%,520px);aspect-ratio:89/72;border-radius:6px;background:#efe3c9;border:8px solid #fff;box-shadow:0 8px 22px rgba(60,40,10,.25);display:grid;place-items:center;overflow:hidden;color:#8a7553;font-size:15px;rotate:-1deg}
-.photo img{width:100%;height:100%;object-fit:cover}
+.photo{margin:0 auto 22px;width:min(100%,340px);aspect-ratio:478/850;border-radius:6px;background:#efe3c9;border:8px solid #fff;box-shadow:0 8px 22px rgba(60,40,10,.25);display:grid;place-items:center;overflow:hidden;position:relative}
+.photo video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+#play{position:absolute;left:50%;top:42%;translate:-50% -50%;width:76px;height:76px;border-radius:50%;border:2px solid #fff7e0;background:rgba(163,25,43,.9);color:#fff7e0;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#play[hidden]{display:none}
+#play svg{width:40px;height:40px}
 .sig{font:400 clamp(42px,9vw,60px)/1 "Great Vibes",cursive;color:#1d2a52;margin:10px 0 0}
 .sigline{width:min(280px,80%);height:1px;background:#bfae8c;margin:4px auto 8px}
 .role{margin:0;font-weight:700;color:#4a3a22}
@@ -160,7 +163,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <blockquote class="verse">“No temáis, porque he aquí os doy nuevas de gran gozo, que serán para todo el pueblo: que os ha nacido hoy, en la ciudad de David, un Salvador, que es Cristo el Señor.”<cite>Lucas 2:10–11</cite></blockquote>
       <p id="m3"></p>
       <div class="close">
-        <div class="photo" id="photo"><img src="familia.jpg" width="890" height="720" alt="La familia Peralta Portugal reunida entre adornos de Navidad"></div>
+        <div class="photo" id="photo"><video id="vid" src="familia.mp4" poster="poster.jpg" width="478" height="850" preload="metadata" playsinline aria-label="Video navideño de la familia Peralta Portugal"></video><button id="play" type="button" aria-label="Ver el video de la familia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
         <p style="margin:0">Con mucho cariño,</p>
         <p class="role">Familia Peralta Portugal<small>Diciembre 2026</small></p>
       </div>
@@ -298,6 +301,23 @@ $('music').addEventListener('click', () => {
   $('music').innerHTML = icon(playing);
   $('music').setAttribute('aria-label', playing ? 'Pausar música' : 'Reanudar música');
 });
+
+/* Video familiar: la música de la tarjeta se pausa mientras suena */
+const vid = $('vid');
+let resumeMusic = false;
+$('play').addEventListener('click', () => { vid.play().catch(() => { vid.controls = true; $('play').hidden = true; }); });
+vid.addEventListener('play', () => {
+  $('play').hidden = true; vid.controls = true;
+  if (playing) { resumeMusic = true; $('music').click(); }
+  $('music').style.visibility = 'hidden';
+});
+const videoStopped = () => {
+  $('music').style.visibility = '';
+  if (resumeMusic && !playing) $('music').click();
+  resumeMusic = false;
+};
+vid.addEventListener('pause', videoStopped);
+vid.addEventListener('ended', () => { vid.controls = false; vid.load(); $('play').hidden = false; });
 
 /* Abrir el sobre */
 let opened = false;
