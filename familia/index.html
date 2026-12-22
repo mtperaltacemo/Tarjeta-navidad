@@ -217,12 +217,12 @@ function route(){
 function setDear(){
   const n = $('toName').value.trim(), k = kind(), all = k === 'todos', one = k === 'querido' || k === 'querida';
   document.body.classList.toggle('all', all);
-  $('toTitle').textContent = all ? 'Amigos y familiares' : k === 'familia' ? 'Familia' : '';
+  $('toTitle').textContent = all ? 'Nuestros amigos' : k === 'familia' ? 'Familia' : '';
   $('toTitle').hidden = !all && k !== 'familia';
   $('toName').placeholder = {familia:'Apellido', querido:'Nombre', querida:'Nombre', queridos:'Nombres', todos:''}[k];
   $('trBox').hidden = all || k === 'familia';
   $('help').textContent = k === 'familia' ? 'Elige Familia o Persona y escribe el apellido en la línea de “Para”' : 'Elige el saludo y escribe el nombre en la línea de “Para”';
-  $('dear').textContent = all ? 'Queridos amigos y familiares,'
+  $('dear').textContent = all ? 'Queridos amigos,'
     : k === 'familia' ? 'Querida familia' + (n ? ' ' + n : '') + ','
     : k[0].toUpperCase() + k.slice(1) + (n ? ' ' + n : {querido:' amigo', querida:' amiga', queridos:' amigos'}[k]) + ',';
   $('m1').textContent = one
