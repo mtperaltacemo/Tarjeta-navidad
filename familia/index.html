@@ -56,7 +56,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tr[hidden]{display:none}
 .tr span{display:block;padding:10px 14px;border-radius:999px;color:#b9c6e0}
 .tr input:checked+span{background:rgba(224,189,104,.2);color:#fbe8c0;font-weight:700}
-.all4{background:none;border:0;min-height:44px;color:var(--gold);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.gen{margin:0;color:#b9c6e0;font-size:15px}
+.all4{padding:0 12px;background:none;border:0;min-height:44px;color:var(--gold);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .dear[contenteditable]{border-bottom:1.5px dashed transparent;border-radius:4px;outline:none;cursor:text}
 .dear[contenteditable]:hover,.dear[contenteditable]:focus{border-bottom-color:#d7b98a;background:rgba(163,25,43,.05)}
 .dearhint{margin:-14px 0 18px!important;font-size:13px;color:#9a8662}
@@ -137,7 +138,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <div class="sx ed" role="radiogroup" aria-label="Familia o persona"><label><input type="radio" name="sx" id="sx-familia" value="familia" checked><span>Familia</span></label><label><input type="radio" name="sx" id="sx-persona" value="persona"><span>Persona</span></label></div>
     <div class="tr ed" id="trBox" role="radiogroup" aria-label="Saludo" hidden><label><input type="radio" name="tr" id="tr-querido" value="querido" checked><span>Querido</span></label><label><input type="radio" name="tr" id="tr-querida" value="querida"><span>Querida</span></label><label><input type="radio" name="tr" id="tr-queridos" value="queridos"><span>Queridos</span></label></div>
     <p class="edit ed" id="help"></p>
-    <div class="mk ed"><button class="btn" id="mkBtn" type="button">Crear enlace para enviar</button><button class="all4" id="mkAll" type="button">O un enlace para todos, sin nombre</button><code id="mkOut"></code><button class="btn ghost" id="mkCopy" type="button" hidden>Copiar enlace</button></div>
+    <div class="mk ed"><button class="btn" id="mkBtn" type="button">Crear enlace para enviar</button><p class="gen">Sin nombre, para enviar a todos:<br><button class="all4" id="mkAmigos" type="button">Amigos</button> <button class="all4" id="mkFamiliares" type="button">Familiares</button></p><code id="mkOut"></code><button class="btn ghost" id="mkCopy" type="button" hidden>Copiar enlace</button></div>
     <button class="tap" id="tap">Toca para abrir</button>
   </div>
 </section>
@@ -197,41 +198,50 @@ function fit(){
   for (let n = 0; n < 30 && box.scrollWidth > box.clientWidth; n++) { f *= .94; box.style.fontSize = f + 'px'; }
 }
 document.fonts?.ready.then(fit); addEventListener('load', fit); addEventListener('resize', fit); setTimeout(fit, 800);
-const KINDS = ['familia','querido','querida','queridos','todos'];
-let forAll = false;
+const KINDS = ['familia','querido','querida','queridos'];
+// Versiones generales, sin nombre: #amigos y #familiares (#todos es el enlace antiguo de #amigos)
+const GENERAL = {
+  amigos: {to:'Nuestros amigos', dear:'Queridos amigos,',
+    m1:'En esta Navidad queremos detenernos un momento para agradecerles por su amistad. Tenerlos cerca es una de las bendiciones más lindas que hemos recibido.',
+    m2:'Gracias por su cariño, su compañía y cada momento compartido este año. Aunque a veces nos separe la distancia, ocupan un lugar muy especial en nuestro corazón.'},
+  familiares: {to:'Nuestros familiares', dear:'Queridos familiares,',
+    m1:'En esta Navidad queremos decirles cuánto los queremos y lo agradecidos que estamos con nuestro Padre Celestial por la familia que nos ha dado.',
+    m2:'Gracias por su amor, su apoyo y sus oraciones durante todo este año. Cerca o lejos, siempre los llevamos en el corazón, porque la familia es para siempre.'}
+};
+let general = '';
 const picked = g => document.querySelector(`input[name=${g}]:checked`).value;
-const kind = () => forAll ? 'todos' : picked('sx') === 'familia' ? 'familia' : picked('tr');
-// Enlaces: #familia-rojas, #querido-juan, #querida-ana, #queridos-juan-y-ana, #todos
+const kind = () => general || (picked('sx') === 'familia' ? 'familia' : picked('tr'));
+// Enlaces: #familia-rojas, #querido-juan, #querida-ana, #queridos-juan-y-ana, #amigos, #familiares
 function route(){
   let h = ''; try { h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch(e) {}
   const [first, ...rest] = h.split('-');
   const known = KINDS.includes(first), name = fromSlug(known ? rest.join('-') : h);
-  // Un enlace sin nombre reconocible se muestra como tarjeta para todos
-  const k = !h ? 'familia' : name ? (known && first !== 'todos' ? first : 'queridos') : 'todos';
-  forAll = k === 'todos';
-  $(k === 'familia' || forAll ? 'sx-familia' : 'sx-persona').checked = true;
-  if (k !== 'familia' && !forAll) $('tr-' + k).checked = true;
-  $('toName').value = name;
+  // Un enlace sin nombre reconocible se muestra como la versión para amigos
+  general = !h ? '' : GENERAL[h] ? h : (h === 'todos' || !name) ? 'amigos' : '';
+  const k = general || !h ? 'familia' : known ? first : 'queridos';
+  $(k === 'familia' ? 'sx-familia' : 'sx-persona').checked = true;
+  if (k !== 'familia') $('tr-' + k).checked = true;
+  $('toName').value = general ? '' : name;
   document.body.classList.toggle('recv', !!h);
   $('toName').readOnly = !!h;
   $('toName').tabIndex = h ? -1 : 0;
   reset();
 }
 function setDear(){
-  const n = $('toName').value.trim(), k = kind(), all = k === 'todos', one = k === 'querido' || k === 'querida';
-  document.body.classList.toggle('all', all);
-  $('toTitle').textContent = all ? 'Nuestros amigos' : k === 'familia' ? 'Familia' : '';
+  const n = $('toName').value.trim(), k = kind(), all = GENERAL[k], one = k === 'querido' || k === 'querida';
+  document.body.classList.toggle('all', !!all);
+  $('toTitle').textContent = all ? all.to : k === 'familia' ? 'Familia' : '';
   $('toTitle').hidden = !all && k !== 'familia';
-  $('toName').placeholder = {familia:'Apellido', querido:'Nombre', querida:'Nombre', queridos:'Nombres', todos:''}[k];
-  $('trBox').hidden = all || k === 'familia';
+  $('toName').placeholder = {familia:'Apellido', querido:'Nombre', querida:'Nombre', queridos:'Nombres'}[k] || '';
+  $('trBox').hidden = !!all || k === 'familia';
   $('help').textContent = k === 'familia' ? 'Elige Familia o Persona y escribe el apellido en la línea de “Para”' : 'Elige el saludo y escribe el nombre en la línea de “Para”';
-  $('dear').textContent = all ? 'Queridos amigos,'
+  $('dear').textContent = all ? all.dear
     : k === 'familia' ? 'Querida familia' + (n ? ' ' + n : '') + ','
     : k[0].toUpperCase() + k.slice(1) + (n ? ' ' + n : {querido:' amigo', querida:' amiga', queridos:' amigos'}[k]) + ',';
-  $('m1').textContent = one
+  $('m1').textContent = all ? all.m1 : one
     ? 'En esta Navidad queremos detenernos un momento para decirte cuánto te queremos y lo agradecidos que estamos de tenerte en nuestra vida.'
     : 'En esta Navidad queremos detenernos un momento para decirles cuánto los queremos y lo agradecidos que estamos de tenerlos en nuestra vida.';
-  $('m2').textContent = one
+  $('m2').textContent = all ? all.m2 : one
     ? 'Gracias por tu cariño, tu compañía y cada momento compartido este año. Cerca o lejos, ocupas un lugar muy especial en nuestro corazón.'
     : 'Gracias por su cariño, su compañía y cada momento compartido este año. Cerca o lejos, ocupan un lugar muy especial en nuestro corazón.';
   $('m3').textContent = one
@@ -345,7 +355,8 @@ $('mkBtn').addEventListener('click', () => {
   if (!slug(n)) { $('toName').focus(); $('mkCopy').hidden = true; $('mkOut').textContent = 'Primero escribe el nombre en el sobre.'; return; }
   showLink(k + '-' + slug(k === 'familia' ? n.replace(/^familia\s+/i, '') : n));
 });
-$('mkAll').addEventListener('click', () => showLink('todos'));
+$('mkAmigos').addEventListener('click', () => showLink('amigos'));
+$('mkFamiliares').addEventListener('click', () => showLink('familiares'));
 $('mkCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('mkOut').textContent); $('mkCopy').textContent = 'Copiado'; } catch(e) { $('mkCopy').textContent = 'Copia el enlace a mano'; }
 });
