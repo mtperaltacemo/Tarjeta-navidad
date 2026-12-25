@@ -138,7 +138,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <div class="sx ed" role="radiogroup" aria-label="Familia o persona"><label><input type="radio" name="sx" id="sx-familia" value="familia" checked><span>Familia</span></label><label><input type="radio" name="sx" id="sx-persona" value="persona"><span>Persona</span></label></div>
     <div class="tr ed" id="trBox" role="radiogroup" aria-label="Saludo" hidden><label><input type="radio" name="tr" id="tr-querido" value="querido" checked><span>Querido</span></label><label><input type="radio" name="tr" id="tr-querida" value="querida"><span>Querida</span></label><label><input type="radio" name="tr" id="tr-queridos" value="queridos"><span>Queridos</span></label></div>
     <p class="edit ed" id="help"></p>
-    <div class="mk ed"><button class="btn" id="mkBtn" type="button">Crear enlace para enviar</button><p class="gen">Sin nombre, para enviar a todos:<br><button class="all4" id="mkAmigos" type="button">Amigos</button> <button class="all4" id="mkFamiliares" type="button">Familiares</button></p><code id="mkOut"></code><button class="btn ghost" id="mkCopy" type="button" hidden>Copiar enlace</button></div>
+    <div class="mk ed"><button class="btn" id="mkBtn" type="button">Crear enlace para enviar</button><p class="gen">Sin nombre, para enviar a todos:<br><button class="all4" id="mkAmigos" type="button">Amigos</button> <button class="all4" id="mkFamiliares" type="button">Familiares</button> <button class="all4" id="mkBarrio" type="button">Barrio</button></p><code id="mkOut"></code><button class="btn ghost" id="mkCopy" type="button" hidden>Copiar enlace</button></div>
     <button class="tap" id="tap">Toca para abrir</button>
   </div>
 </section>
@@ -199,19 +199,22 @@ function fit(){
 }
 document.fonts?.ready.then(fit); addEventListener('load', fit); addEventListener('resize', fit); setTimeout(fit, 800);
 const KINDS = ['familia','querido','querida','queridos'];
-// Versiones generales, sin nombre: #amigos y #familiares (#todos es el enlace antiguo de #amigos)
+// Versiones generales, sin nombre: #amigos, #familiares y #barrio (#todos es el enlace antiguo de #amigos)
 const GENERAL = {
   amigos: {to:'Nuestros amigos', dear:'Queridos amigos,',
     m1:'En esta Navidad queremos detenernos un momento para agradecerles por su amistad. Tenerlos cerca es una de las bendiciones más lindas que hemos recibido.',
     m2:'Gracias por su cariño, su compañía y cada momento compartido este año. Aunque a veces nos separe la distancia, ocupan un lugar muy especial en nuestro corazón.'},
   familiares: {to:'Nuestros familiares', dear:'Queridos familiares,',
     m1:'En esta Navidad queremos decirles cuánto los queremos y lo agradecidos que estamos con nuestro Padre Celestial por la familia que nos ha dado.',
-    m2:'Gracias por su amor, su apoyo y sus oraciones durante todo este año. Cerca o lejos, siempre los llevamos en el corazón, porque la familia es para siempre.'}
+    m2:'Gracias por su amor, su apoyo y sus oraciones durante todo este año. Cerca o lejos, siempre los llevamos en el corazón, porque la familia es para siempre.'},
+  barrio: {to:'Nuestros hermanos del barrio', dear:'Queridos hermanos,',
+    m1:'En esta Navidad queremos decirles lo agradecidos que estamos de ser parte de este nuevo barrio y de compartir estas fechas con ustedes.',
+    m2:'Tenemos la esperanza de ser de ayuda para todos y de encontrar en este barrio nuevos y muy buenos amigos.'}
 };
 let general = '';
 const picked = g => document.querySelector(`input[name=${g}]:checked`).value;
 const kind = () => general || (picked('sx') === 'familia' ? 'familia' : picked('tr'));
-// Enlaces: #familia-rojas, #querido-juan, #querida-ana, #queridos-juan-y-ana, #amigos, #familiares
+// Enlaces: #familia-rojas, #querido-juan, #querida-ana, #queridos-juan-y-ana, #amigos, #familiares, #barrio
 function route(){
   let h = ''; try { h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch(e) {}
   const [first, ...rest] = h.split('-');
@@ -357,6 +360,7 @@ $('mkBtn').addEventListener('click', () => {
 });
 $('mkAmigos').addEventListener('click', () => showLink('amigos'));
 $('mkFamiliares').addEventListener('click', () => showLink('familiares'));
+$('mkBarrio').addEventListener('click', () => showLink('barrio'));
 $('mkCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('mkOut').textContent); $('mkCopy').textContent = 'Copiado'; } catch(e) { $('mkCopy').textContent = 'Copia el enlace a mano'; }
 });
